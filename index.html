@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Chikankari Discovery · Lucknow Heritage AR</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23FAF8F8' stroke='%236B1D2E' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%236B1D2E'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css?v=7" />
+  </head>
+  <body>
+    <main class="viewport-shell">
+      <div class="phone-mockup">
+        <span class="phone-hw-btn phone-hw-silent" aria-hidden="true"></span>
+        <span class="phone-hw-btn phone-hw-vol-up" aria-hidden="true"></span>
+        <span class="phone-hw-btn phone-hw-vol-down" aria-hidden="true"></span>
+        <span class="phone-hw-btn phone-hw-power" aria-hidden="true"></span>
+
+        <div class="phone-bezel">
+          <section class="ar-stage" id="arStage" aria-label="Chikankari Discovery 9:16 AR Frame">
+            <div class="phone-dynamic-island" aria-hidden="true">
+              <span class="phone-camera-lens"></span>
+            </div>
+        <!-- Live Camera / Fallback Layer -->
+        <video
+          id="webcamVideo"
+          class="stage-media is-mirrored"
+          autoplay
+          playsinline
+          muted
+        ></video>
+        <img
+          id="fallbackPhoto"
+          class="stage-media hidden"
+          alt="Uploaded portrait preview"
+        />
+        <div id="textileFallbackCard" class="textile-fallback hidden" aria-hidden="true">
+          <div class="textile-fallback-inner">
+            <span class="micro-label">Textile Study Canvas</span>
+            <p class="textile-fallback-note">
+              Camera unavailable. Tap <strong>Upload Portrait</strong> below to preview on a photo, or continue directly on mulmul alabaster.
+            </p>
+          </div>
+        </div>
+
+        <!-- 60fps Try-On Motif Canvas Overlay -->
+        <canvas id="tryonCanvas" class="tryon-canvas hidden"></canvas>
+        <div id="shutterFlash" class="shutter-flash hidden" aria-hidden="true"></div>
+
+        <!-- Minimal Top Utility Bar (always unobtrusive) -->
+        <header id="topBar" class="top-bar hidden">
+          <div class="top-bar-left">
+            <span id="phaseLabel" class="micro-label">01 / 05</span>
+          </div>
+          <div class="top-bar-actions">
+            <button id="recenterHeadBtn" class="text-action-btn hidden" type="button" title="Re-calibrate upright head neutral position">
+              Re-center
+            </button>
+            <button id="skipToTryOnBtn" class="text-action-btn" type="button">
+              Try-On
+            </button>
+          </div>
+        </header>
+
+        <!-- 1. Minimal Intro Screen -->
+        <section id="introView" class="overlay-screen intro-screen">
+          <div class="intro-art-frame" aria-hidden="true"></div>
+
+          <div class="intro-content">
+            <p class="eyebrow">Lucknow · Textile Archive</p>
+            <h1 class="editorial-title">Chikankari<br />Discovery</h1>
+            <p class="intro-tagline">Stitch Study &amp; Virtual Try-On</p>
+          </div>
+
+          <div class="intro-footer">
+            <div class="intro-actions">
+              <button id="startCameraBtn" class="btn-primary" type="button">
+                Begin with Camera
+              </button>
+              <div class="intro-secondary-row">
+                <label class="btn-ghost file-btn" for="introPhotoInput">
+                  Upload Portrait
+                </label>
+                <input id="introPhotoInput" type="file" accept="image/*" hidden />
+                <button id="startTextileModeBtn" class="btn-ghost" type="button">
+                  Textile Preview
+                </button>
+              </div>
+              <p id="statusNote" class="status-note hidden"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Quiz Overlay (Top Question + Bottom A/B Cards, Center Open for Face) -->
+        <section id="quizView" class="quiz-overlay hidden">
+          <div class="quiz-top-slot">
+            <div class="progress-track" aria-hidden="true">
+              <div id="quizProgressFill" class="progress-fill"></div>
+            </div>
+            <div class="question-card">
+              <p id="questionEyebrow" class="eyebrow"></p>
+              <h2 id="questionText" class="question-heading"></h2>
+            </div>
+          </div>
+
+          <!-- Center remains completely unobstructed for the live face -->
+
+          <div class="quiz-bottom-slot">
+            <div class="gesture-cue-bar" id="gestureCueBar">
+              <span id="cueLeftArrow" class="cue-arrow">←</span>
+              <span id="gestureCueText" class="cue-text">Tilt left or right to choose</span>
+              <span id="cueRightArrow" class="cue-arrow">→</span>
+              <svg
+                id="blinkRingSvg"
+                class="blink-ring hidden"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <circle class="blink-ring-track" cx="12" cy="12" r="9" />
+                <circle id="blinkRingArc" class="blink-ring-arc" cx="12" cy="12" r="9" />
+              </svg>
+            </div>
+
+            <div class="options-grid">
+              <button id="optionLeftBtn" class="option-card" type="button" data-side="LEFT">
+                <span class="option-tag">A · Left</span>
+                <span id="optionLeftTitle" class="option-title"></span>
+                <span id="optionLeftSub" class="option-sub"></span>
+              </button>
+
+              <button id="optionRightBtn" class="option-card" type="button" data-side="RIGHT">
+                <span class="option-tag">B · Right</span>
+                <span id="optionRightTitle" class="option-title"></span>
+                <span id="optionRightSub" class="option-sub"></span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Answer Feedback Overlay -->
+        <section id="feedbackView" class="modal-sheet hidden">
+          <div class="sheet-card">
+            <p id="feedbackBadge" class="eyebrow"></p>
+            <h2 id="feedbackHeading" class="sheet-heading"></h2>
+            <p id="feedbackNote" class="sheet-body"></p>
+            <div class="sheet-actions">
+              <button id="feedbackContinueBtn" class="btn-primary" type="button">
+                Continue
+              </button>
+              <span class="micro-hint">Nod, slow blink, or tap to continue</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Virtual Try-On HUD (Center Unobstructed for Chest/Garment) -->
+        <section id="tryonView" class="tryon-overlay hidden">
+          <div class="tryon-top-chip-row">
+            <span id="poseStatusText" class="pose-status-pill">
+              Tracking upper-left chest · Drag motif to adjust
+            </span>
+          </div>
+
+          <div class="tryon-bottom-dock">
+            <div class="tryon-controls-card">
+              <div class="slider-row">
+                <label class="slider-label" for="scaleSlider">Scale</label>
+                <input
+                  id="scaleSlider"
+                  type="range"
+                  min="0.45"
+                  max="2.2"
+                  step="0.02"
+                  value="1.0"
+                />
+                <span id="scaleValue" class="slider-val">1.0×</span>
+              </div>
+              <div class="slider-row">
+                <label class="slider-label" for="rotateSlider">Angle</label>
+                <input
+                  id="rotateSlider"
+                  type="range"
+                  min="-45"
+                  max="45"
+                  step="1"
+                  value="0"
+                />
+                <span id="rotateValue" class="slider-val">0°</span>
+              </div>
+
+              <div class="tryon-utility-row">
+                <label class="btn-inline" for="motifUploadInput">
+                  Upload Motif
+                </label>
+                <input
+                  id="motifUploadInput"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  hidden
+                />
+
+                <label id="fallbackPhotoLabel" class="btn-inline hidden" for="tryonPhotoInput">
+                  Photo
+                </label>
+                <input id="tryonPhotoInput" type="file" accept="image/*" hidden />
+
+                <button id="stampToggleBtn" class="btn-inline is-active" type="button">
+                  Stamp: On
+                </button>
+
+                <button id="resetMotifBtn" class="btn-inline" type="button">
+                  Reset Anchor
+                </button>
+              </div>
+            </div>
+
+            <div class="shutter-row">
+              <button id="backToQuizBtn" class="text-action-btn dark-on-light" type="button">
+                Quiz
+              </button>
+              <button
+                id="shutterBtn"
+                class="shutter-btn"
+                type="button"
+                aria-label="Capture photo"
+              >
+                <span class="shutter-core"></span>
+              </button>
+              <button id="recalibrateBtn" class="text-action-btn dark-on-light" type="button">
+                Re-center
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Capture Review Screen -->
+        <section id="reviewView" class="overlay-screen review-screen hidden">
+          <div class="review-frame-wrap">
+            <img id="capturedPreviewImg" class="captured-preview" alt="Captured Chikankari try-on" />
+          </div>
+
+          <div class="review-actions-bar">
+            <button id="retakeBtn" class="btn-ghost" type="button">
+              Retake
+            </button>
+            <button id="downloadPngBtn" class="btn-ghost" type="button">
+              Download PNG
+            </button>
+            <button id="sharePngBtn" class="btn-primary" type="button">
+              Share
+            </button>
+          </div>
+        </section>
+
+            <div class="phone-home-indicator" aria-hidden="true"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script type="module" src="./src/app.js?v=7"></script>
+  </body>
+</html>
